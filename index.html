@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>مختبر الألتراسونيك والبازر – أردوينو ثلاثي الأبعاد</title>
+<meta name="claude:search" content="مختبر تعليمي ثلاثي الأبعاد لأردوينو أونو وبريدبورد وحساس HC-SR04 وبازر. يوصّل المتعلم الأسلاك بنفسه ثم يبني برنامجاً ببلوكات شبيهة بـ Mixly ويرفعه ويراقب السيريال مونيتور. يشبه محاكيات Tinkercad وWokwi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f9;--pn:#fff;--tx:#1d2733;--mu:#5d6b7a;--bd:#cfd8e1;--ac:#0b7a75;--ok:#1b8a3a;--bad:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--pn:#18212b;--tx:#e6edf3;--mu:#93a1b0;--bd:#2b3a49;--ac:#3cc4bb;--ok:#4cd36b;--bad:#ff7b7b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--pn:#18212b;--tx:#e6edf3;--mu:#93a1b0;--bd:#2b3a49;--ac:#3cc4bb;--ok:#4cd36b;--bad:#ff7b7b;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif}
+#app{display:grid;grid-template-columns:1fr 410px;height:100%}
+#stage{position:relative;min-height:0;min-width:0}
+#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#side{overflow:auto;padding:12px;background:var(--pn);border-inline-start:1px solid var(--bd)}
+h2{font-size:15px;margin:14px 0 6px;color:var(--ac)}h2:first-child{margin-top:0}
+.ov{position:absolute;top:8px;inset-inline:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.ov>*{pointer-events:auto}
+button{font:inherit;border:1px solid var(--bd);background:var(--pn);color:var(--tx);border-radius:8px;padding:5px 10px;cursor:pointer}
+button.pri{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.tag{background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:4px 9px;font-size:12px}
+#ck{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+#ck li{padding:3px 7px;border:1px solid var(--bd);border-radius:6px;color:var(--mu);font-size:13px}
+#ck li.ok{color:var(--ok);border-color:var(--ok);font-weight:700}
+#dg{margin:6px 0 0;padding-inline-start:18px;color:var(--bad);font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#pal{display:flex;gap:5px;flex-wrap:wrap}
+.p{color:#fff;border-radius:7px;padding:4px 8px;cursor:grab;font-size:12px;border:2px solid transparent;user-select:none}
+.p.on{border-color:var(--tx)}
+.h{font-weight:700;font-size:12px;color:var(--mu);margin-top:8px}
+.b{background:var(--c);color:#fff;border-radius:8px;padding:6px 8px;margin:3px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-inline-start:6px solid rgba(255,255,255,.4);box-shadow:0 2px 0 rgba(0,0,0,.25);font-size:13px}
+.b button{margin-inline-start:auto;padding:0 7px;background:rgba(0,0,0,.25);color:#fff;border:0}
+.b select,.b input{width:58px;border-radius:5px;border:0;padding:2px;font:inherit;direction:ltr;text-align:center}
+.b input{width:68px}
+.sl{border:2px dashed var(--bd);border-radius:8px;padding:6px 8px;color:var(--mu);margin:3px 0;font-size:12px}
+.sl.hot{border-color:var(--ac);background:rgba(60,196,187,.12)}
+.in{margin-inline-start:16px;border-inline-start:3px solid #4c7bd9;padding-inline-start:6px}
+#msg{min-height:20px;font-weight:700;font-size:13px}#msg.ok{color:var(--ok)}#msg.no{color:var(--bad)}
+#code{direction:ltr;text-align:left;background:#0e1319;color:#cde;padding:8px;border-radius:8px;font-size:12px;overflow:auto;display:none;margin:6px 0}
+#ser{position:absolute;bottom:8px;inset-inline-start:8px;width:min(330px,92%);background:#0b0f14;color:#9ef0a8;border-radius:10px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.4);direction:ltr}
+#ser header{display:flex;justify-content:space-between;padding:5px 9px;background:#1c2530;color:#cfd8e1;border-radius:10px 10px 0 0;font-size:12px}
+#ser pre{margin:0;height:130px;overflow:auto;padding:6px 9px;font:13px monospace}
+input[type=range]{width:100%}
+@media(max-width:860px){html,body{height:auto}#app{grid-template-columns:1fr;height:auto}#stage{height:62vh}}
+</style></head><body>
+<div id="app">
+<div id="stage"><canvas id="cv"></canvas>
+<div class="ov"><button data-v="r">↺ عام</button><button data-v="a">🔌 الأردوينو</button><button data-v="b">🧩 البريدبورد</button><button data-v="s">📡 الحساس</button><span class="tag">اسحب من دبوس إلى دبوس (أو اضغطهما بالتتابع) لرسم سلك • اضغط سلكاً لحذفه • اسحب الخلفية للدوران</span><span class="tag" id="tip">—</span></div>
+<div id="ser"><header><span>Serial Monitor — 9600 baud</span><button id="sx" style="padding:0 6px">✕</button></header><pre id="sp"></pre></div></div>
+<div id="side">
+<h2>١) التوصيل على البريدبورد</h2>
+<div style="border:2px solid var(--ac);border-radius:10px;padding:8px;margin-bottom:6px"><div id="nx" style="font-weight:700"></div><div id="gd" style="color:var(--mu);font-size:12px;margin:3px 0">الدبابيس الوامضة هي المطلوب توصيلها الآن.</div><div class="row" style="margin:0"><button class="pri" id="ad">✨ ارسمه لي</button><button id="gt">💡 تشغيل/إيقاف الإرشاد</button></div></div>
+<ul id="ck"></ul><ul id="dg"></ul>
+<div class="row"><button id="un">↶ تراجع عن آخر سلك</button><button id="cl">🗑 مسح الأسلاك</button></div>
+<div style="color:var(--mu);font-size:12px">الجراوند: وصّل GND إلى الريل (−) ثم الريل إلى GND الحساس. الريل (+) اختياري.</div>
+<h2>٢) البرمجة (بلوكات شبيهة بـ Mixly)</h2>
+<div style="color:var(--mu);font-size:12px;margin-bottom:4px">اسحب البلوك إلى مكانه (أو اضغط البلوك ثم اضغط المكان). انتبه: بعض البلوكات لا تناسب هذا البرنامج.</div>
+<div id="pal"></div><div id="prog"></div>
+<div class="row"><button class="pri" id="up">⬆ Upload</button><button id="so">📟 فتح السيريال مونيتور</button><button id="sc">‹/› عرض الكود</button></div>
+<div id="msg"></div><pre id="code"></pre>
+<h2>٣) حرّك الجسم أمام الحساس</h2>
+<input type="range" id="sd" min="2" max="60" value="30"><div>المسافة الحقيقية: <b id="sv">30</b> سم</div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),dark=matchMedia('(prefers-color-scheme:dark)').matches;
+const cv=$('#cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();S.background=new THREE.Color(dark?0x151c24:0xe3e9ef);
+const C=new THREE.PerspectiveCamera(45,1,.1,500);
+S.add(new THREE.AmbientLight(0xffffff,.75));const DL=new THREE.DirectionalLight(0xffffff,.8);DL.position.set(10,30,20);S.add(DL);
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1},o||{}));
+const bx=(w,h,d,c,x,y,z,p,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));m.position.set(x,y,z);(p||S).add(m);return m};
+const cy=(r,h,c,x,y,z,rx,o)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),M(c,o));m.position.set(x,y,z);m.rotation.x=rx||0;S.add(m);return m};
+function lab(t,w,x,y,z,col,bg){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,256,96)}g.fillStyle=col||'#fff';g.font='bold 56px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,50);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(w,w*.375,1);s.position.set(x,y,z);S.add(s)}
+bx(90,.2,150,dark?0x2b3138:0xb9c4cf,0,-.1,30);
+/* breadboard */
+bx(16.5,.8,5.5,0xe8e2d0,0,.4,0);
+{const c=document.createElement('canvas');c.width=1056;c.height=352;const g=c.getContext('2d'),k=64,X=x=>(x+8.25)*k,Z=z=>(z+2.75)*k;
+g.fillStyle='#ece6d4';g.fillRect(0,0,1056,352);g.fillStyle='#cfc8b2';g.fillRect(0,Z(-.12),1056,.24*k);
+g.fillStyle='#d33';g.fillRect(X(-7.9),Z(-2.62),15.8*k,3);g.fillRect(X(-7.9),Z(1.78),15.8*k,3);
+g.fillStyle='#2a5bd7';g.fillRect(X(-7.9),Z(-1.82),15.8*k,3);g.fillRect(X(-7.9),Z(2.58),15.8*k,3);
+g.fillStyle='#333';const h=(x,z)=>g.fillRect(X(x)-3,Z(z)-3,6,6);
+for(let i=0;i<62;i++){const x=-7.8+i*.254;if(i%6!==5)[-2.4,-2,2,2.4].forEach(z=>h(x,z));[-1.3,-1.05,-.8,-.55,-.3,.3,.55,.8,1.05,1.3].forEach(z=>h(x,z))}
+const tp=new THREE.Mesh(new THREE.PlaneGeometry(16.5,5.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));tp.rotation.x=-Math.PI/2;tp.position.y=.802;S.add(tp)}
+/* nodes */
+const N={},NM=[],NAME={};
+function node(id,nm,x,y,z,live){const m=new THREE.Mesh(new THREE.SphereGeometry(live?.22:.12,14,14),new THREE.MeshBasicMaterial({color:live?0xffc107:0x777777,depthTest:!live}));m.renderOrder=5;m.position.set(x,y,z);S.add(m);N[id]={pos:m.position,vis:m};NAME[id]=nm;if(live){const h=new THREE.Mesh(new THREE.SphereGeometry(.3,8,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));h.position.copy(m.position);h.userData.id=id;S.add(h);NM.push(h)}}
+/* arduino */
+bx(6.9,.15,5.3,0x00878f,0,.25,-8);bx(1.2,.9,1.6,0xbdbdbd,-3.3,.8,-8.9);bx(1,.9,1.2,0x222,-3.3,.8,-6.6);bx(3.2,.3,.9,0x222,.4,.5,-8.3);bx(.5,.3,.5,0xcc2222,2.6,.5,-9.2);
+bx(6.5,.5,.25,0x151515,0,.6,-5.6);bx(2.2,.5,.25,0x151515,-.25,.6,-10.4);lab('ARDUINO UNO',2.6,.4,.9,-7.2,'#fff');
+[2,3,4,5,6,7,8,9,10,11,12,13].forEach((d,i)=>{const x=-3+i*.5;node('D'+d,'Digital pin '+d,x,1,-5.6,1);lab(d,.5,x,1.5,-5.6,'#fff','rgba(0,0,0,.55)')});
+node('GND','GND (جراوند)',3,1,-5.6,1);lab('GND',.6,3,1.5,-5.6,'#fff','rgba(0,0,0,.55)');
+[['3V3','3.3V'],['5V','5V'],['GNDp','GND'],['VIN','VIN']].forEach(([id,t],i)=>{const x=-.75+i*.5;node(id,t==='GND'?'GND (جراوند)':t,x,1,-10.4,1);lab(t,.65,x,1.5,-10.4,'#fff','rgba(0,0,0,.55)')});
+/* rails */
+node('R+','ريل (+)',-3,.95,-2.4,1);lab('+',.4,-3,1.45,-2.4,'#fff','rgba(200,40,40,.9)');
+node('R-','ريل (−)',3,.95,-2,1);lab('−',.4,3,1.45,-2,'#fff','rgba(40,80,215,.9)');
+/* sensor */
+[-.75,-.25,.25,.75].forEach(x=>bx(.1,.5,.1,0xd4af37,x,1.05,.3));
+bx(4.5,2,.15,0x1565c0,0,2.3,.3);
+[-1.3,1.3].forEach(x=>{cy(.8,.9,0xc9ced3,x,2.3,.825,Math.PI/2,{metalness:.8,roughness:.3});cy(.6,.05,0x333,x,2.3,1.3,Math.PI/2)});
+bx(.5,.3,.2,0xc0c0c0,0,2.3,.45);lab('HC-SR04',1.6,0,3.6,.3,'#fff','#1565c0');
+[['S_VCC','VCC','VCC'],['S_TRIG','Trig','TRIG'],['S_ECHO','Echo','ECHO'],['S_GND','GND','GND']].forEach(([id,n,t],i)=>{const x=-.75+i*.5;node(id,'الحساس: '+n,x,.95,1.05,1);lab(t,.62,x,.95,1.75,'#222','rgba(255,255,255,.85)')});
+/* buzzer */
+[4.6,5.4].forEach(x=>bx(.06,.5,.06,0xd4af37,x,1.05,.3));
+const BZ=cy(.65,.9,0x1a1a1a,5,1.35,.3);cy(.12,.02,0x000000,5,1.81,.3);lab('+',.4,4.5,2.1,.3,'#fff','rgba(200,40,40,.9)');
+node('B+','البازر (+)',4.6,.95,1.05,1);lab('BUZ+',.62,4.6,.95,1.75,'#222','rgba(255,255,255,.85)');
+node('B-','البازر (−) موصول بالريل (−)',5.4,.95,1.05,0);
+/* object */
+const OB=bx(5,4.5,.6,0xc58b4e,0,2.4,31.2),OB2=bx(5.02,.5,.62,0xe6d3a8,0,2.4,31.2);
+const W3=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.6,.72,40),new THREE.MeshBasicMaterial({color:0x29b6f6,transparent:true,side:2}));m.position.set(0,2.3,1.5);m.visible=false;S.add(m);return m});
+/* wires */
+const COLS=['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa'],W=[];
+function mkwire(a,b,col){const A=N[a].pos,B=N[b].pos,m=A.clone().add(B).multiplyScalar(.5);m.y+=1.2+A.distanceTo(B)*.12;const mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A,m,B),24,.1,8),M(col));S.add(mesh);return mesh}
+mkwire('B-','R-','#222');
+let ws=null,sel=null,cn=()=>false,RUN=null,tm=0,AC,osc,gn,buzz=0,live=false,dist=30,W_n=0;
+function nets(){const p={};const f=x=>{if(p[x]===undefined)p[x]=x;return p[x]===x?x:(p[x]=f(p[x]))};const u=(a,b)=>{p[f(a)]=f(b)};u('GND','GNDp');u('B-','R-');W.forEach(w=>u(w.a,w.b));return(a,b)=>f(a)===f(b)}
+/* camera & input */
+let th=0,ph=.95,rr=36,drag=0,px=0,py=0,mv=0,dn=null,hv=null,tw=0,gh=0,gp=.95,gr=36;const T=new THREE.Vector3(0,1,-3),gT=new THREE.Vector3(0,1,-3),ray=new THREE.Raycaster();
+const rb=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0x00e676}));rb.visible=false;rb.frustumCulled=false;S.add(rb);
+const rs=()=>{const r=$('#stage').getBoundingClientRect();R.setSize(r.width,r.height,false);C.aspect=r.width/r.height;C.updateProjectionMatrix()};new ResizeObserver(rs).observe($('#stage'));
+const VW={r:[0,.95,36,0,1,-3],a:[0,.8,17,0,1,-8],b:[0,.85,20,0,1,0],s:[0,.7,10,0,1.5,.5]};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=VW[b.dataset.v];gh=v[0];gp=v[1];gr=v[2];gT.set(v[3],v[4],v[5]);tw=60});
+let GD=[],gon=true;const STEPS=[['5V','S_VCC'],['D8','S_TRIG'],['D9','S_ECHO'],['GND','R-'],['R-','S_GND'],['D3','B+']];
+function guide(){const s=gon&&STEPS.find(([a,b])=>!cn(a,b));GD=s?[s[0],s[1]]:[];GD.forEach(id=>N[id].vis.material.color.setHex(0xff5722));$('#nx').textContent=!gon?'الإرشاد متوقف':s?'الخطوة التالية: '+NAME[s[0]]+' ← '+NAME[s[1]]:'✓ كل الأسلاك المطلوبة جاهزة';$('#ad').style.display=s?'':'none'}
+$('#ad').onclick=()=>{const s=STEPS.find(([a,b])=>!cn(a,b));if(s){addW(s[0],s[1]);refresh()}};
+$('#gt').onclick=()=>{gon=!gon;refresh()};
+function pick(e){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-((e.clientY-r.top)/r.height)*2+1},C);const h=ray.intersectObjects(NM)[0];return h&&h.object.userData.id}
+cv.onpointerdown=e=>{px=e.clientX;py=e.clientY;mv=0;cv.setPointerCapture(e.pointerId);const id=pick(e);if(id){dn=id;return}drag=1;tw=0};
+function band(e,from){const id=pick(e),pt=new THREE.Vector3(),f=N[from].pos;if(id)pt.copy(N[id].pos);else ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-f.y),pt);const p=rb.geometry.attributes.position;p.setXYZ(0,f.x,f.y,f.z);p.setXYZ(1,pt.x,pt.y,pt.z);p.needsUpdate=true;rb.visible=true;return id}
+cv.onpointermove=e=>{if(dn){mv+=Math.abs(e.clientX-px)+Math.abs(e.clientY-py);px=e.clientX;py=e.clientY;if(mv>5)hv=band(e,dn);return}if(drag){const a=e.clientX-px,b=e.clientY-py;mv+=Math.abs(a)+Math.abs(b);th-=a*.008;ph=Math.min(1.5,Math.max(.15,ph-b*.008));px=e.clientX;py=e.clientY}else{const id=pick(e);hv=id;$('#tip').textContent=id?NAME[id]:'—';cv.style.cursor=id?'pointer':'grab';if(ws)band(e,ws)}};
+cv.onpointerup=e=>{drag=0;if(dn){const id=pick(e),d=dn;dn=null;rb.visible=false;if(mv>=5&&id&&id!==d){addW(d,id);ws=null}else if(mv<5)click(d,e);refresh();return}if(mv<5)click(pick(e),e)};
+cv.onwheel=e=>{e.preventDefault();rr=Math.min(90,Math.max(8,rr*(1+e.deltaY*.001)))};
+function addW(a,b){if(a===b||W.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a)))return;W.push({a,b,mesh:mkwire(a,b,COLS[W_n++%6])});$('#gd').innerHTML='✓ تم توصيل <b>'+NAME[a]+'</b> ↔ <b>'+NAME[b]+'</b>'}
+function click(id,e){if(!id){ws=null;rb.visible=false;if(e){const h=ray.intersectObjects(W.map(w=>w.mesh))[0];if(h){const i=W.findIndex(w=>w.mesh===h.object);S.remove(h.object);W.splice(i,1);$('#gd').textContent='🗑 حُذف السلك'}}refresh();return}
+if(ws===id){ws=null;rb.visible=false}else if(!ws){ws=id;$('#gd').innerHTML='اخترت <b>'+NAME[id]+'</b> — اضغط الدبوس الثاني'}else{addW(ws,id);ws=null;rb.visible=false}refresh()}
+$('#un').onclick=()=>{const w=W.pop();if(w)S.remove(w.mesh);refresh()};
+$('#cl').onclick=()=>{W.splice(0).forEach(w=>S.remove(w.mesh));refresh()};
+/* checklist */
+const CK=[['VCC ← 5V',()=>cn('S_VCC','5V')],['Trig ← D8',()=>cn('S_TRIG','D8')],['Echo ← D9',()=>cn('S_ECHO','D9')],['GND الحساس ← GND',()=>cn('S_GND','GND')],['البازر (+) ← D3',()=>cn('B+','D3')],['الريل (−) ← GND',()=>cn('R-','GND')]];
+function refresh(){cn=nets();NM.forEach(m=>{const id=m.userData.id;N[id].vis.material.color.setHex(id===ws?0x00e676:W.some(w=>w.a===id||w.b===id)?0x4fc3f7:0xffc107)});guide();
+$('#ck').innerHTML=CK.map(([t,f])=>{const o=f();return`<li class="${o?'ok':''}">${o?'✓':'○'} ${t}</li>`}).join('');
+const D=[];if(cn('5V','GND'))D.push('⚠ ماس كهربائي: 5V متصل بالجراوند!');
+if(CK.every(c=>c[1]()))D.push('<span style="color:var(--ok)">✓ التوصيل مطابق للمطلوب. انتقل إلى البرمجة.</span>');
+if(RUN){const t='D'+RUN.rd.t,e='D'+RUN.rd.e;
+if(!cn('S_VCC','5V')||!cn('S_GND','GND'))D.push('الحساس بلا تغذية صحيحة، فالقراءة 0.');
+else{if(!cn('S_TRIG',t))D.push('Trig غير موصول بالدبوس '+RUN.rd.t+' الموجود في الكود.');if(!cn('S_ECHO',e))D.push('Echo غير موصول بالدبوس '+RUN.rd.e+' الموجود في الكود.')}
+if(!cn('B+','D'+RUN.tn.p))D.push('البازر (+) غير موصول بالدبوس '+RUN.tn.p+' الموجود في الكود.');else if(!cn('R-','GND'))D.push('البازر لا يعمل: الريل (−) غير موصول بالجراوند.')}
+$('#dg').innerHTML=D.map(x=>`<li>${x}</li>`).join('')}
+/* blocks */
+const SL=[['gv','var'],['sb','sbegin'],['rd','read'],['pr','print'],['if','if'],['tn','tone'],['d1','delay'],['nt','notone'],['d2','delay']],ACC=Object.fromEntries(SL),P={};
+const PIN=(k,v)=>`<select data-k="${k}">${[...Array(12)].map((_,i)=>`<option${i+2==v?' selected':''}>${i+2}</option>`).join('')}</select>`,NUM=(k,v)=>`<input data-k="${k}" type="number" value="${v}">`;
+const DEF={var:{},sbegin:{},read:{t:2,e:2},print:{},if:{th:10},tone:{p:2,f:1000},delay:{ms:100},notone:{p:2},dwrite:{},aread:{}};
+const TX={var:()=>'متغير عام <b>distance</b> نوع int = 0',sbegin:()=>'Serial ابدأ بسرعة <b>9600</b>',read:p=>`اجعل <b>distance</b> = مسافة الألتراسونيك Trig ${PIN('t',p.t)} Echo ${PIN('e',p.e)}`,print:()=>'Serial اطبع سطراً: <b>distance</b>',tone:p=>`نغمة Pin ${PIN('p',p.p)} تردد ${NUM('f',p.f)}`,delay:p=>`انتظر ${NUM('ms',p.ms)} ms`,notone:p=>`أوقف النغمة Pin ${PIN('p',p.p)}`};
+const PN={var:'متغير عام int',sbegin:'Serial begin',read:'قراءة الألتراسونيك',print:'Serial println',if:'إذا / وإلا',tone:'tone',delay:'delay',notone:'noTone',dwrite:'digitalWrite',aread:'analogRead'};
+const COL={var:'#d9761a',sbegin:'#12918b',read:'#2f9a4c',print:'#12918b',if:'#4c7bd9',tone:'#8e5bd0',delay:'#5f6c7a',notone:'#8e5bd0',dwrite:'#b53a2d',aread:'#b53a2d'};
+let bsel=null;
+$('#pal').innerHTML=['delay','tone','if','dwrite','read','print','var','notone','aread','sbegin'].map(t=>`<div class="p" draggable="true" data-t="${t}" style="background:${COL[t]}">${PN[t]}</div>`).join('');
+$('#pal').ondragstart=e=>e.dataTransfer.setData('text',e.target.dataset.t);
+$('#pal').onclick=e=>{const t=e.target.dataset.t;if(!t)return;bsel=bsel===t?null:t;document.querySelectorAll('.p').forEach(p=>p.classList.toggle('on',p.dataset.t===bsel));draw()};
+const slot=(s,l)=>P[s]?`<div data-s="${s}"><div class="b" style="--c:${COL[P[s].type]}">${TX[P[s].type](P[s])}<button data-x="${s}">×</button></div></div>`:`<div class="sl${bsel&&ACC[s]===bsel?' hot':''}" data-s="${s}">${l}</div>`;
+function draw(){$('#prog').innerHTML=`<div class=h>المتغيرات العامة</div>${slot('gv','أسقط هنا: تعريف المتغير distance')}<div class=h>setup (مرة واحدة)</div>${slot('sb','أسقط هنا: بدء السيريال')}<div class=h>loop (تتكرر)</div>${slot('rd','أسقط هنا: قراءة الألتراسونيك')}${slot('pr','أسقط هنا: طباعة المسافة')}`+
+(P.if?`<div data-s="if"><div class="b" style="--c:${COL.if}">إذا <b>distance</b> &lt; ${NUM('th',P.if.th)}<button data-x="if">×</button></div></div><div class="in">${slot('tn','tone')}${slot('d1','delay')}</div><div class="h" style="color:#4c7bd9">وإلا</div><div class="in">${slot('nt','noTone')}</div>`:slot('if','أسقط هنا: بلوك إذا / وإلا'))+slot('d2','أسقط هنا: delay نهاية الحلقة');$('#code').textContent=code()}
+function place(s,t){if(ACC[s]!==t){say('هذا البلوك لا يناسب هذا المكان.',0);return}P[s]={type:t,...DEF[t]};bsel=null;document.querySelectorAll('.p').forEach(p=>p.classList.remove('on'));draw();dirty()}
+$('#prog').onchange=e=>{const k=e.target.dataset.k;if(!k)return;P[e.target.closest('[data-s]').dataset.s][k]=+e.target.value;$('#code').textContent=code();dirty()};
+$('#prog').onclick=e=>{const x=e.target.dataset.x;if(x){delete P[x];if(x==='if'){delete P.tn;delete P.d1;delete P.nt}draw();dirty();return}const sl=e.target.closest('.sl');if(sl&&bsel)place(sl.dataset.s,bsel)};
+$('#prog').ondragover=e=>{if(e.target.closest('.sl'))e.preventDefault()};
+$('#prog').ondrop=e=>{const sl=e.target.closest('.sl');if(sl){e.preventDefault();place(sl.dataset.s,e.dataTransfer.getData('text'))}};
+function code(){const g=(s,f)=>P[s]?f(P[s]):'  // ...';return`${g('gv',()=>'int distance = 0;')}
+void setup() {
+${g('sb',()=>'  Serial.begin(9600);')}
+}
+void loop() {
+${g('rd',p=>`  distance = ultrasonic(${p.t}, ${p.e}); // cm`)}
+${g('pr',()=>'  Serial.println(distance);')}
+${P.if?`  if (distance < ${P.if.th}) {
+${g('tn',p=>`    tone(${p.p}, ${p.f});`)}
+${g('d1',p=>`    delay(${p.ms});`)}
+  } else {
+${g('nt',p=>`    noTone(${p.p});`)}
+  }`:'  // if ...'}
+${g('d2',p=>`  delay(${p.ms});`)}
+}`}
+function say(t,ok){const m=$('#msg');m.textContent=t;m.className=ok?'ok':'no'}
+function dirty(){if(RUN)say('تغيّرت البلوكات: اضغط Upload من جديد لتطبيقها.',0)}
+$('#sc').onclick=()=>{const c=$('#code');c.style.display=c.style.display==='block'?'none':'block'};
+/* run */
+const ser=[];function pr(n){ser.push(n);if(ser.length>60)ser.shift();const p=$('#sp');p.textContent=ser.join('\n');p.scrollTop=p.scrollHeight}
+$('#so').onclick=()=>$('#ser').style.display='block';$('#sx').onclick=()=>$('#ser').style.display='none';
+function snd(f){buzz=f;if(!AC)return;if(f){osc.frequency.value=f;gn.gain.value=.05}else gn.gain.value=0}
+$('#up').onclick=()=>{const n=SL.filter(([s])=>!P[s]).length;if(n){say('البرنامج غير مكتمل: ينقصك '+n+' بلوك.',0);return}
+if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();osc=AC.createOscillator();gn=AC.createGain();gn.gain.value=0;osc.type='square';osc.connect(gn);gn.connect(AC.destination);osc.start()}
+if(AC.state==='suspended')AC.resume();clearTimeout(tm);snd(0);RUN=JSON.parse(JSON.stringify(P));ser.length=0;$('#sp').textContent='';
+say('✓ تم رفع البرنامج (Upload). افتح السيريال مونيتور وحرّك الجسم.',1);refresh();tick()};
+function tick(){const r=RUN;if(!r)return;
+live=cn('S_VCC','5V')&&cn('S_GND','GND')&&cn('S_TRIG','D'+r.rd.t)&&cn('S_ECHO','D'+r.rd.e);
+const d=live?Math.max(0,Math.round(dist+(Math.random()-.5)*.8)):0;pr(d);let ms=r.d2.ms;
+if(d<r.if.th){snd(cn('B+','D'+r.tn.p)&&cn('R-','GND')?r.tn.f:0);ms+=r.d1.ms}else if(r.nt.p===r.tn.p)snd(0);
+tm=setTimeout(tick,Math.max(80,ms))}
+$('#sd').oninput=e=>{dist=+e.target.value;$('#sv').textContent=dist;OB.position.z=1.2+dist;objs.forEach(o=>o.position.z=1.2+dist)};
+const objs=[OB,OB2];objs.forEach(o=>o.position.z=1.2+dist);
+/* loop */
+function anim(){requestAnimationFrame(anim);const t=performance.now()/1000;
+if(RUN&&live)W3.forEach((m,i)=>{const k=(t*.9+i/3)%1;m.visible=true;m.position.z=1.5+k*Math.max(.1,dist-.3);m.scale.setScalar(.6+k*2.2);m.material.opacity=.55*(1-k)});else W3.forEach(m=>m.visible=false);
+BZ.material.emissive.setHex(buzz&&Math.sin(t*25)>0?0xff2200:0);BZ.scale.setScalar(buzz?1+.05*Math.sin(t*40):1);
+if(tw>0){tw--;th+=(gh-th)*.12;ph+=(gp-ph)*.12;rr+=(gr-rr)*.12;T.lerp(gT,.12)}
+for(const id in N){const g=GD.includes(id);N[id].vis.scale.setScalar(g?1.5+.5*Math.sin(t*6):(id===hv||id===ws)?1.6:1)}
+C.position.set(T.x+rr*Math.sin(ph)*Math.sin(th),T.y+rr*Math.cos(ph),T.z+rr*Math.sin(ph)*Math.cos(th));C.lookAt(T);R.render(S,C)}
+rs();draw();refresh();anim();
+</script></body></html>
